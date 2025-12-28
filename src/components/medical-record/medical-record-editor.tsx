@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition, useCallback } from "react";
 import * as CryptoJS from 'crypto-js';
-import { Stethoscope, Plus, Trash2, X, Sparkles, Loader2, Save, Upload, Lock, Printer, FileJson, FileKey } from "lucide-react";
+import { Stethoscope, Plus, Trash2, X, Sparkles, Loader2, Save, Upload, Lock, Printer, FileJson, FileKey, FilePlus } from "lucide-react";
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -31,8 +31,16 @@ type TabsState = {
   [key: string]: TabData;
 };
 
+const initialTabsState: TabsState = {
+  '1': {
+    title: 'Patient Information',
+    description: 'Basic patient details, history, and initial assessment.',
+    items: [],
+  },
+};
+
 export default function MedicalRecordEditor() {
-  const [tabs, setTabs] = useState<TabsState>({});
+  const [tabs, setTabs] = useState<TabsState>(initialTabsState);
   const [generatedRecord, setGeneratedRecord] = useState<GeneratedRecord | null>(null);
   const [activeTab, setActiveTab] = useState<string>('1');
   const [nextTabId, setNextTabId] = useState(2);
@@ -45,16 +53,16 @@ export default function MedicalRecordEditor() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const encryptedFileInputRef = useRef<HTMLInputElement>(null);
 
-  useEffect(() => {
-    setTabs({
-      '1': {
-        title: 'Patient Information',
-        description: 'Basic patient details, history, and initial assessment.',
-        items: [],
-      },
-    });
-  }, []);
-
+  const handleNewDocument = () => {
+    setTabs(initialTabsState);
+    setGeneratedRecord(null);
+    setActiveTab('1');
+    setNextTabId(2);
+    setPassword('');
+    setNewItem({ title: '', content: '' });
+    toast({ title: 'New Document', description: 'The editor has been cleared for a new record.' });
+  };
+  
   const handleAddTab = () => {
     const newTabId = String(nextTabId);
     setTabs(prev => ({
@@ -254,7 +262,7 @@ export default function MedicalRecordEditor() {
 
   const handlePrintAll = () => {
     const allContent = Object.values(tabs).map((tab, index) => `
-      <div class="${index > 0 ? 'page-break' : ''}">
+      <div ${index > 0 ? 'class="page-break"' : ''}>
         <h2>${tab.title}</h2>
         ${tab.description ? `<p>${tab.description}</p>` : ''}
         ${tab.items.map(item => `<h3>${item.title}</h3><p>${item.content.replace(/\n/g, '<br>')}</p>`).join('')}
@@ -377,6 +385,7 @@ export default function MedicalRecordEditor() {
       
       <footer className="mt-auto flex-shrink-0 bg-card p-4 border rounded-lg shadow-sm">
         <div className="flex flex-wrap items-center justify-center gap-4">
+            <Button onClick={handleNewDocument} variant="outline"><FilePlus className="mr-2" /> New Document</Button>
             <Button onClick={handleGenerateRecord} disabled={isAiPending} variant="outline">
               {isAiPending ? <Loader2 className="animate-spin mr-2" /> : <Sparkles className="mr-2 text-accent" />}
               Generate Record
