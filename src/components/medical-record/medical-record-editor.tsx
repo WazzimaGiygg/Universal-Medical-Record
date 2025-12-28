@@ -59,7 +59,7 @@ export default function MedicalRecordEditor() {
     const newTabId = String(nextTabId);
     setTabs(prev => ({
       ...prev,
-      [newTabId]: { title: `Aba ${newTabId}`, description: '', items: [] },
+      [newTabId]: { title: `Tab ${newTabId}`, description: '', items: [] },
     }));
     setNextTabId(prev => prev + 1);
     setActiveTab(newTabId);
@@ -162,11 +162,14 @@ export default function MedicalRecordEditor() {
         if (encrypted) {
           const bytes = CryptoJS.AES.decrypt(content, password);
           json = bytes.toString(CryptoJS.enc.Utf8);
+          if (!json) {
+            throw new Error("Decryption failed. Check password or file format.");
+          }
         } else {
           json = content;
         }
 
-        if (!json) throw new Error("Decryption failed or file is empty.");
+        if (!json) throw new Error("File is empty.");
 
         const loadedTabs = JSON.parse(json);
         setTabs(loadedTabs);
@@ -176,7 +179,8 @@ export default function MedicalRecordEditor() {
         toast({ title: 'Success', description: 'Record loaded successfully.' });
       } catch (error) {
         console.error(error);
-        toast({ variant: 'destructive', title: 'Error', description: 'Failed to load file. Check password or file format.' });
+        const errorMessage = error instanceof Error ? error.message : 'Failed to load file. Check password or file format.';
+        toast({ variant: 'destructive', title: 'Error', description: errorMessage });
       } finally {
         if (event.target) event.target.value = "";
       }
@@ -391,3 +395,5 @@ export default function MedicalRecordEditor() {
     </div>
   );
 }
+
+    
