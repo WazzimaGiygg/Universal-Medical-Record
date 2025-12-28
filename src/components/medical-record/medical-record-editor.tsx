@@ -253,13 +253,13 @@ export default function MedicalRecordEditor() {
   };
 
   const handlePrintAll = () => {
-    const allContent = Object.values(tabs).map(tab => `
-      <div class="page-break">
+    const allContent = Object.values(tabs).map((tab, index) => `
+      <div class="${index > 0 ? 'page-break' : ''}">
         <h2>${tab.title}</h2>
         ${tab.description ? `<p>${tab.description}</p>` : ''}
         ${tab.items.map(item => `<h3>${item.title}</h3><p>${item.content.replace(/\n/g, '<br>')}</p>`).join('')}
       </div>
-    `).join('').substring('<div class="page-break">'.length); // remove first page break
+    `).join('');
     openPrintWindow(allContent, 'Print All Records');
   };
 
@@ -395,5 +395,3 @@ export default function MedicalRecordEditor() {
     </div>
   );
 }
-
-    
